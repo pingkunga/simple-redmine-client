@@ -1,15 +1,16 @@
 import { promises as fs } from 'fs'
 import path from 'path'
 import { existsSync } from 'fs'
+import { isSafeLayoutName } from '../../utils/templatePaths'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const layout = query.layout as string
 
-  if (!layout) {
+  if (!isSafeLayoutName(layout)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Layout is required',
+      statusMessage: 'Invalid layout',
     })
   }
 
