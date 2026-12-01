@@ -34,6 +34,10 @@
             <UIcon name="i-mdi-source-branch" :class="collapsed ? '' : 'mr-2'" />
             <span v-if="!collapsed">GitLab Branches</span>
           </NuxtLink>
+          <NuxtLink to="/admin/templates" title="Template Editor" class="flex items-center p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-primary font-medium mt-1" :class="collapsed ? 'justify-center' : ''">
+            <UIcon name="i-mdi-file-edit-outline" :class="collapsed ? '' : 'mr-2'" />
+            <span v-if="!collapsed">Template Editor</span>
+          </NuxtLink>
         </li>
       </ul>
     </div>
