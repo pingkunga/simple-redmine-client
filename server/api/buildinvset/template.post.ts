@@ -1,15 +1,16 @@
 import fs from 'fs/promises'
 import path from 'path'
 import { existsSync } from 'fs'
+import { isSafeLayoutName } from '../../utils/templatePaths'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
   const { layout, ...config } = body
 
-  if (!layout) {
+  if (!isSafeLayoutName(layout)) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'Layout is required',
+      statusMessage: 'Invalid layout',
     })
   }
 
