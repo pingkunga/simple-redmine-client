@@ -3,7 +3,7 @@
     <div class="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 pb-4">
       <div>
         <h1 class="text-2xl font-bold">Template Editor</h1>
-        <p class="text-sm text-gray-500">แก้ไข template ใน <code>public/IssueTemplate</code> (.json / .textile) — บันทึกแล้วมีผลทันที และเก็บ backup ให้ทุกครั้ง</p>
+        <p class="text-sm text-gray-500">Edit templates in <code>public/IssueTemplate</code> (.json / .textile). Changes take effect immediately and a backup is kept on every save.</p>
       </div>
       <div class="flex items-center gap-2">
         <UButton color="neutral" variant="soft" icon="i-mdi-check-circle-outline" :disabled="!selected" @click="runValidate">Validate</UButton>
@@ -28,17 +28,17 @@
             <span class="truncate">{{ f.name }}</span>
           </button>
         </div>
-        <p v-if="!files.length && !loading" class="text-sm text-gray-500 p-2">ไม่พบไฟล์ template</p>
+        <p v-if="!files.length && !loading" class="text-sm text-gray-500 p-2">No template files found</p>
       </aside>
 
       <!-- Editor -->
       <section class="col-span-12 md:col-span-9 flex flex-col gap-3">
         <div v-if="selected" class="flex items-center justify-between gap-2">
-          <div class="font-mono text-sm">{{ selected }}<span v-if="viewingVersion" class="ml-2 text-amber-600">(กำลังดูเวอร์ชันเก่า {{ viewingVersion }})</span></div>
+          <div class="font-mono text-sm">{{ selected }}<span v-if="viewingVersion" class="ml-2 text-amber-600">(viewing old version {{ viewingVersion }})</span></div>
           <div v-if="history.length" class="flex items-center gap-2 text-sm">
             <span class="text-gray-500">History</span>
             <select v-model="historyPick" class="border border-gray-300 dark:border-gray-700 rounded px-2 py-1 bg-transparent" @change="loadHistory">
-              <option value="">— ปัจจุบัน —</option>
+              <option value="">— Current —</option>
               <option v-for="h in history" :key="h" :value="h">{{ h }}</option>
             </select>
           </div>
@@ -51,7 +51,7 @@
             :class="viewMode === m.value ? 'bg-primary-50 dark:bg-primary-950 font-medium' : 'hover:bg-gray-100 dark:hover:bg-gray-800'"
             @click="viewMode = m.value"
           >{{ m.label }}</button>
-          <span class="text-xs text-gray-500">Preview โดยประมาณ — Redmine อาจแสดงต่างเล็กน้อย</span>
+          <span class="text-xs text-gray-500">Approximate preview — Redmine may render slightly differently</span>
         </div>
 
         <div class="grid gap-3" :class="showEditor && showPreview ? 'lg:grid-cols-2' : 'grid-cols-1'">
@@ -59,7 +59,7 @@
             v-show="showEditor"
             v-model="content" :disabled="!selected" spellcheck="false" wrap="off"
             class="w-full h-[60vh] font-mono text-sm p-3 border border-gray-200 dark:border-gray-800 rounded-lg bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="เลือกไฟล์จากรายการด้านซ้าย"
+            placeholder="Select a file from the list on the left"
           />
           <div
             v-if="showPreview"
@@ -71,7 +71,7 @@
         <div v-if="validation" class="text-sm space-y-1">
           <p v-for="e in validation.errors" :key="e" class="text-red-600">✗ {{ e }}</p>
           <p v-for="w in validation.warnings" :key="w" class="text-amber-600">⚠ {{ w }}</p>
-          <p v-if="validation.ok && !validation.errors.length" class="text-green-600">✓ ผ่านการตรวจสอบ</p>
+          <p v-if="validation.ok && !validation.errors.length" class="text-green-600">✓ Validation passed</p>
           <div v-if="validation.placeholders.length" class="flex flex-wrap gap-1 pt-1">
             <span class="text-gray-500 mr-1">Placeholders:</span>
             <code v-for="p in validation.placeholders" :key="p" class="px-1.5 py-0.5 rounded bg-gray-100 dark:bg-gray-800">{{ p }}</code>
@@ -138,7 +138,7 @@ const loadList = async () => {
   try {
     files.value = (await $fetch<{ files: Entry[] }>('/api/admin/templates')).files
   } catch (e) {
-    toast.add({ title: 'โหลดรายการไม่สำเร็จ', description: errMsg(e), color: 'error' })
+    toast.add({ title: 'Failed to load file list', description: errMsg(e), color: 'error' })
   } finally {
     loading.value = false
   }
@@ -154,14 +154,14 @@ const loadFile = async (path: string, version?: string) => {
 }
 
 const openFile = async (path: string) => {
-  if (dirty.value && !window.confirm('มีการแก้ไขที่ยังไม่บันทึก ต้องการทิ้งหรือไม่?')) return
+  if (dirty.value && !window.confirm('You have unsaved changes. Discard them?')) return
   try {
     selected.value = path
     historyPick.value = ''
     viewingVersion.value = ''
     await loadFile(path)
   } catch (e) {
-    toast.add({ title: 'เปิดไฟล์ไม่สำเร็จ', description: errMsg(e), color: 'error' })
+    toast.add({ title: 'Failed to open file', description: errMsg(e), color: 'error' })
   }
 }
 
@@ -171,7 +171,7 @@ const loadHistory = async () => {
     viewingVersion.value = historyPick.value
     await loadFile(selected.value, historyPick.value)
   } catch (e) {
-    toast.add({ title: 'โหลด history ไม่สำเร็จ', description: errMsg(e), color: 'error' })
+    toast.add({ title: 'Failed to load history', description: errMsg(e), color: 'error' })
   }
 }
 
@@ -208,14 +208,14 @@ const formatJson = () => {
     content.value = out
     runValidate()
   } catch (e: any) {
-    toast.add({ title: 'Format ไม่สำเร็จ', description: `JSON ไม่ถูกต้อง: ${e.message}`, color: 'error' })
+    toast.add({ title: 'Format failed', description: `Invalid JSON: ${e.message}`, color: 'error' })
   }
 }
 
 const save = async () => {
   runValidate()
   if (validation.value && !validation.value.ok) {
-    toast.add({ title: 'บันทึกไม่ได้', description: validation.value.errors[0], color: 'error' })
+    toast.add({ title: 'Cannot save', description: validation.value.errors[0], color: 'error' })
     return
   }
   saving.value = true
@@ -223,7 +223,7 @@ const save = async () => {
     const r = await $fetch<{ backup: string | null }>('/api/admin/templates/file', {
       method: 'PUT', body: { path: selected.value, content: content.value },
     })
-    toast.add({ title: 'บันทึกแล้ว', description: r.backup ? `backup: ${r.backup}` : 'ไม่มีการเปลี่ยนแปลง', color: 'success' })
+    toast.add({ title: 'Saved', description: r.backup ? `backup: ${r.backup}` : 'No changes', color: 'success' })
     historyPick.value = ''
     viewingVersion.value = ''
     await loadFile(selected.value)
@@ -231,7 +231,7 @@ const save = async () => {
   } catch (e: any) {
     const v = e?.data?.data as Validation | undefined
     if (v) validation.value = v
-    toast.add({ title: 'บันทึกไม่สำเร็จ', description: errMsg(e), color: 'error' })
+    toast.add({ title: 'Save failed', description: errMsg(e), color: 'error' })
   } finally {
     saving.value = false
   }
