@@ -75,3 +75,13 @@ describe('path matching', () => {
     expect(isMcpPath('/api/mcpx')).toBe(false)
   })
 })
+
+import { isAdminApiPath } from './authGate'
+describe('isAdminApiPath', () => {
+  it('matches /api/admin and children only', () => {
+    expect(isAdminApiPath('/api/admin')).toBe(true)
+    expect(isAdminApiPath('/api/admin/templates')).toBe(true)
+    expect(isAdminApiPath('/api/administrator')).toBe(false)
+    expect(isAdminApiPath('/api/release/template')).toBe(false)
+  })
+})

@@ -1,5 +1,5 @@
 import { getSessionUser } from '../utils/session';
-import { assertChatAccess, assertMcpAccess, isChatPath, isMcpPath } from '../utils/authGate';
+import { assertChatAccess, assertMcpAccess, isAdminApiPath, isChatPath, isMcpPath } from '../utils/authGate';
 
 export default defineEventHandler(async (event) => {
   const url = getRequestURL(event);
@@ -17,6 +17,11 @@ export default defineEventHandler(async (event) => {
     if (!user) {
       return sendRedirect(event, '/login');
     }
+  }
+
+  // 2b. Admin APIs (template editor, ...) require a session; no internal-key / IP fallback.
+  if (isAdminApiPath(url.pathname) && !user) {
+    throw createError({ statusCode: 401, statusMessage: 'Unauthorized: admin session required' });
   }
 
   // 3. For API calls, we allow session or fallback to API Key + IP Whitelist

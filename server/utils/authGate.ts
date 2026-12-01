@@ -74,3 +74,5 @@ const matchesPrefix = (pathname: string, prefix: string) =>
 
 export const isChatPath = (pathname: string) => matchesPrefix(pathname, '/api/chat');
 export const isMcpPath = (pathname: string) => matchesPrefix(pathname, '/api/mcp');
+
+export const isAdminApiPath = (pathname: string) => matchesPrefix(pathname, '/api/admin');
