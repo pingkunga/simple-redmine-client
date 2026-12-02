@@ -61,6 +61,7 @@ const buildRequest = (): BuildInvSetRequest => ({
       buildContainer: true,
       deployScm: true,
       deployNexus: true,
+      deployNexusDr: true,
       unitTest: true,
       sonar: false,
       cleanup: true,
@@ -71,6 +72,7 @@ const buildRequest = (): BuildInvSetRequest => ({
       buildContainer: true,
       deployScm: true,
       deployNexus: false,
+      deployNexusDr: true,
       unitTest: true,
       sonar: false,
       cleanup: true,
@@ -113,6 +115,22 @@ describe('buildInvSetTemplateMapper', () => {
     expect(springPayload).toBeDefined()
     expect(springPayload.issue.project_id).toBe(2)
     expect(springPayload.issue.tracker_id).toBe(99)
+  })
+
+  it('renders DEPLOY_NEXUS_DR and TSY BUILD_FRONT columns in spring description', async () => {
+    const request = buildRequest()
+    request.buildSpringBoot.buildInvSetGatewayCustomTSY.deployNexusDr = false
+    request.buildSpringBoot.buildInvSetGatewayCustomTSY.buildFront = true
+    const payloads = await buildBuildInvSetPayloads(request)
+    const description = (payloads.find((payload) => payload.type === 'spring')?.payload as any).issue.description as string
+
+    expect(description).toContain('DEPLOY_NEXUS_DR')
+    expect(description).not.toContain('[BNZBUILDSPRING_')
+    const rows = description.split(/\r?\n/).filter((line) => line.startsWith('|={background:cyan}.'))
+    expect(rows).toHaveLength(2)
+    // Core has 10 columns, TSY 8 (no SONAR / BUILD_CONTAINER)
+    expect(rows[0]!.split('|').length).toBe(rows[1]!.split('|').length + 2)
+    expect(description).toMatch(/_\. DEPLOY_NEXUS\|_\. DEPLOY_NEXUS_DR\|/)
   })
 
   it('renders vb6 payloads with expected replacements', async () => {

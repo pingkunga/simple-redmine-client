@@ -295,6 +295,7 @@
                       <th class="border-b border-default px-3 py-2 text-left align-middle">EXECUTE_SONAR</th>
                       <th class="border-b border-default px-3 py-2 text-left align-middle">BUILD_CONTAINER</th>
                       <th class="border-b border-default px-3 py-2 text-left align-middle">DEPLOY_NEXUS</th>
+                      <th class="border-b border-default px-3 py-2 text-left align-middle">DEPLOY_NEXUS_DR</th>
                       <th class="border-b border-default px-3 py-2 text-left align-middle">DEPLOY_SCM</th>
                       <th class="border-b border-default px-3 py-2 text-left align-middle">CLEAN_UP</th>
                     </tr>
@@ -307,6 +308,7 @@
                       <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCore.sonar" /></td>
                       <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCore.buildContainer" /></td>
                       <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCore.deployNexus" /></td>
+                      <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCore.deployNexusDr" /></td>
                       <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCore.deployScm" /></td>
                       <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCore.cleanup" /></td>
                     </tr>
@@ -326,6 +328,7 @@
                       <th class="border-b border-default px-3 py-2 text-left align-middle">EXECUTE_SONAR</th>
                       <th class="border-b border-default px-3 py-2 text-left align-middle">BUILD_CONTAINER</th>
                       <th class="border-b border-default px-3 py-2 text-left align-middle">DEPLOY_NEXUS</th>
+                      <th class="border-b border-default px-3 py-2 text-left align-middle">DEPLOY_NEXUS_DR</th>
                       <th class="border-b border-default px-3 py-2 text-left align-middle">DEPLOY_SCM</th>
                       <th class="border-b border-default px-3 py-2 text-left align-middle">CLEAN_UP</th>
                     </tr>
@@ -333,11 +336,12 @@
                   <tbody>
                     <tr>
                       <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCustomTSY.build" /></td>
-                      <td class="border-b border-default px-3 py-2 align-middle"></td>
+                      <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCustomTSY.buildFront" /></td>
                       <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCustomTSY.unitTest" /></td>
                       <td class="border-b border-default px-3 py-2 align-middle"></td>
                       <td class="border-b border-default px-3 py-2 align-middle"></td>
                       <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCustomTSY.deployNexus" /></td>
+                      <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCustomTSY.deployNexusDr" /></td>
                       <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCustomTSY.deployScm" /></td>
                       <td class="border-b border-default px-3 py-2 align-middle"><USwitch v-model="formState.buildSpringBoot.buildInvSetGatewayCustomTSY.cleanup" /></td>
                     </tr>
@@ -513,6 +517,7 @@ const formState = reactive<BuildInvSetRequest>({
       buildContainer: true,
       deployScm: true,
       deployNexus: true,
+      deployNexusDr: true,
       unitTest: true,
       sonar: true,
       cleanup: true,
@@ -523,6 +528,7 @@ const formState = reactive<BuildInvSetRequest>({
       buildContainer: true,
       deployScm: true,
       deployNexus: true,
+      deployNexusDr: true,
       unitTest: true,
       sonar: true,
       cleanup: true,

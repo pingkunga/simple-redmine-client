@@ -60,6 +60,7 @@ export interface BuildInvSetGatewayCoreOptions {
   buildContainer: boolean
   deployScm: boolean
   deployNexus: boolean
+  deployNexusDr: boolean
   unitTest: boolean
   sonar: boolean
   cleanup: boolean
@@ -71,6 +72,7 @@ export interface BuildInvSetGatewayCustomTSYOptions {
   buildContainer: boolean
   deployScm: boolean
   deployNexus: boolean
+  deployNexusDr: boolean
   unitTest: boolean
   sonar: boolean
   cleanup: boolean
