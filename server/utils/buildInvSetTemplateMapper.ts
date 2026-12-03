@@ -174,6 +174,15 @@ const buildVb6Replacements = (request: BuildInvSetRequest) => ({
   '[BNZBUILDVB6]': buildToggleMarker(request.buildVB6.build),
 })
 
+/** Pick the replacement set for a buildinvset .textile by file name (BuildInvsNET/VB6/Spring...). Null = not a buildinvset template. */
+export const buildReplacementsForTemplate = (fileName: string, request: BuildInvSetRequest): Record<string, string> | null => {
+  const name = fileName.toLowerCase()
+  if (name.startsWith('buildinvsnettemplate')) return buildDotnetReplacements(request)
+  if (name.startsWith('buildinvsvb6template')) return buildVb6Replacements(request)
+  if (name.startsWith('buildinvsspringtemplate')) return buildSpringReplacements(request)
+  return null
+}
+
 export const renderBuildInvSetTemplate = async (
   request: BuildInvSetRequest,
   templateFileName: string,
