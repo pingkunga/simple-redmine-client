@@ -51,7 +51,11 @@
             :class="viewMode === m.value ? 'bg-primary-50 dark:bg-primary-950 font-medium' : 'hover:bg-gray-100 dark:hover:bg-gray-800'"
             @click="viewMode = m.value"
           >{{ m.label }}</button>
+          <label class="flex items-center gap-1 ml-2 cursor-pointer">
+            <input v-model="fillValues" type="checkbox"> Fill values from build_parameters.json
+          </label>
           <span class="text-xs text-gray-500">Approximate preview — Redmine may render slightly differently</span>
+          <span v-if="fillValues && previewNote" class="text-xs text-amber-600">⚠ {{ previewNote }}</span>
         </div>
 
         <div class="grid gap-3" :class="showEditor && showPreview ? 'lg:grid-cols-2' : 'grid-cols-1'">
@@ -113,12 +117,34 @@ const showPreview = computed(() => isTextile.value && viewMode.value !== 'edit')
 
 // Debounced so typing in a large template stays smooth.
 const previewHtml = ref('')
+const fillValues = ref(true)
+const previewNote = ref('')
 let previewTimer: ReturnType<typeof setTimeout> | undefined
-watch([content, isTextile], () => {
+let previewSeq = 0
+const updatePreview = async () => {
+  const seq = ++previewSeq
+  if (!isTextile.value) { previewHtml.value = ''; previewNote.value = ''; return }
+  let text = content.value
+  let note = ''
+  if (fillValues.value) {
+    // Server fills [BNZ...] from the sibling build_parameters.json (same rules as the real request).
+    try {
+      const r = await $fetch<{ applied: boolean; content: string; warning?: string }>('/api/admin/templates/preview', {
+        method: 'POST', body: { path: selected.value, content: content.value },
+      })
+      if (r.applied) text = r.content
+      else note = r.warning || 'No build_parameters.json next to this file — showing raw placeholders'
+    } catch (e) {
+      note = `Fill values failed: ${errMsg(e)}`
+    }
+  }
+  if (seq !== previewSeq) return // a newer update superseded this one
+  previewNote.value = note
+  previewHtml.value = renderTextilePreview(text)
+}
+watch([content, isTextile, fillValues], () => {
   clearTimeout(previewTimer)
-  previewTimer = setTimeout(() => {
-    previewHtml.value = isTextile.value ? renderTextilePreview(content.value) : ''
-  }, 150)
+  previewTimer = setTimeout(updatePreview, 250)
 }, { immediate: true })
 onBeforeUnmount(() => clearTimeout(previewTimer))
 
