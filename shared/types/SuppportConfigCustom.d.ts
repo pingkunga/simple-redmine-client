@@ -1,6 +1,7 @@
 interface SupportTrackerOption {
   id: number
   name: string
+  targetTrackerId?: number
   purpose: string
 }
 

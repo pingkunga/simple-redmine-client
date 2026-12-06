@@ -1,8 +1,9 @@
 import axios from "axios"
-import path from "path"
-import fs from "fs"
 import useRedmineAPI from "~/composables/useRedmineAPI"
-import { renderDevTrackerPayload } from "~~/server/utils/devTrackerTemplateMapper"
+import { renderDevTrackerPayload, pickTemplateFiles, containsPlaceholderToken, readDevTrackerFile } from "~~/server/utils/devTrackerTemplateMapper"
+import { assertTrackerSupported, resolveTrackerType, type SupportTracker } from "~~/server/utils/projectConfig"
+
+type ResolvedTracker = { entry: SupportTracker | undefined, targetTrackerId: number }
 
 export default defineEventHandler(async (event) => {
     //$URI = "{{baseUrl}}/issues.json"
@@ -54,20 +55,21 @@ export default defineEventHandler(async (event) => {
     }
 
 
-    const createProgramSpec = async (pDevTrackerRequest: DevTrackerRequest) => {
+    const createProgramSpec = async (pDevTrackerRequest: DevTrackerRequest, pTracker: ResolvedTracker) => {
         try {
             //validate project id
             validateAssigneeBelongToProject(pDevTrackerRequest);
             const targetVersion = validateVersionRequired(pDevTrackerRequest);
             validateVersionBelongToProject(pDevTrackerRequest);
 
-            const description = await readTemplate('ProgramSpecTemplate.textile');
+            const files = pickTemplateFiles(pTracker.entry, { template: 'ProgramSpecTemplate.textile', payload: 'TemplateReq_ProgramSpec.json' })
+            const description = await readTemplate(files.template);
             const updatedDescription = description.split("[BNZSELECTVERSION]").join(targetVersion.name);
 
             const today = new Date().toISOString().split('T')[0] ?? ''
-            const body = await renderDevTrackerPayload('TemplateReq_ProgramSpec.json', {
+            const body = await renderDevTrackerPayload(files.payload, {
                 '[BNZPROJECTID]': String(pDevTrackerRequest.project.id),
-                '[BNZTRACKERID]': String(pDevTrackerRequest.tracker_id),
+                '[BNZTRACKERID]': String(pTracker.targetTrackerId),
                 '[BNZASSIGNEDTOID]': String(pDevTrackerRequest.assignTo.id),
                 '[BNZFIXEDVERSIONID]': String(targetVersion.id),
                 '[BNZSUBJECT]': pDevTrackerRequest.subject,
@@ -94,21 +96,22 @@ export default defineEventHandler(async (event) => {
         }
     }
 
-    const createFeature = async (pDevTrackerRequest: DevTrackerRequest) => {
+    const createFeature = async (pDevTrackerRequest: DevTrackerRequest, pTracker: ResolvedTracker) => {
         try {
             validateAssigneeBelongToProject(pDevTrackerRequest);
             const targetVersion = validateVersionRequired(pDevTrackerRequest);
             validateVersionBelongToProject(pDevTrackerRequest);
 
-            const description = await readTemplate('FeatureTemplate.textile');
+            const files = pickTemplateFiles(pTracker.entry, { template: 'FeatureTemplate.textile', payload: 'TemplateReq_Feature.json' })
+            const description = await readTemplate(files.template);
             const updatedDescription = description
                 .split("[BNZSELECTVERSION]").join(targetVersion.name)
                 .split("[BNZIMPACTNOTE]").join("Impact Note\n- รบกวนสอบถาม " + pDevTrackerRequest.assignTo.name);
 
             const today = new Date().toISOString().split('T')[0] ?? ''
-            const body = await renderDevTrackerPayload('TemplateReq_Feature.json', {
+            const body = await renderDevTrackerPayload(files.payload, {
                 '[BNZPROJECTID]': String(pDevTrackerRequest.project.id),
-                '[BNZTRACKERID]': String(pDevTrackerRequest.tracker_id),
+                '[BNZTRACKERID]': String(pTracker.targetTrackerId),
                 '[BNZASSIGNEDTOID]': String(pDevTrackerRequest.assignTo.id),
                 '[BNZFIXEDVERSIONID]': String(targetVersion.id),
                 '[BNZSUBJECT]': pDevTrackerRequest.subject,
@@ -134,14 +137,15 @@ export default defineEventHandler(async (event) => {
         }
     }
 
-    const createDefectSpec = async (pDevTrackerRequest: DevTrackerRequest) => {
+    const createDefectSpec = async (pDevTrackerRequest: DevTrackerRequest, pTracker: ResolvedTracker) => {
         try {
             //validate project id
             validateAssigneeBelongToProject(pDevTrackerRequest);
             const targetVersion = validateVersionRequired(pDevTrackerRequest);
             validateVersionBelongToProject(pDevTrackerRequest);
 
-            const description = await readTemplate('DefectTemplate.textile');
+            const files = pickTemplateFiles(pTracker.entry, { template: 'DefectTemplate.textile', payload: 'TemplateReq_Defect.json' })
+            const description = await readTemplate(files.template);
             const updatedDescription = description.split("[BNZSELECTVERSION]").join(targetVersion.name);
 
             //18 = Severity
@@ -149,9 +153,9 @@ export default defineEventHandler(async (event) => {
             //13 = Original Phase
             //44 = Developer's Comment
             const today = new Date().toISOString().split('T')[0] ?? ''
-            const body = await renderDevTrackerPayload('TemplateReq_Defect.json', {
+            const body = await renderDevTrackerPayload(files.payload, {
                 '[BNZPROJECTID]': String(pDevTrackerRequest.project.id),
-                '[BNZTRACKERID]': String(pDevTrackerRequest.tracker_id),
+                '[BNZTRACKERID]': String(pTracker.targetTrackerId),
                 '[BNZASSIGNEDTOID]': String(pDevTrackerRequest.assignTo.id),
                 '[BNZFIXEDVERSIONID]': String(targetVersion.id),
                 '[BNZSUBJECT]': pDevTrackerRequest.subject,
@@ -178,22 +182,23 @@ export default defineEventHandler(async (event) => {
         }
     }
 
-    const createChangeRequest = async (pDevTrackerRequest: DevTrackerRequest) => {
+    const createChangeRequest = async (pDevTrackerRequest: DevTrackerRequest, pTracker: ResolvedTracker) => {
         try {
             validateAssigneeBelongToProject(pDevTrackerRequest);
             if (pDevTrackerRequest.targetVerion?.id) {
                 validateVersionBelongToProject(pDevTrackerRequest);
             }
 
-            const description = await readTemplate('ChangeRequestTemplate.textile');
+            const files = pickTemplateFiles(pTracker.entry, { template: 'ChangeRequestTemplate.textile', payload: 'TemplateReq_ChangeRequest.json' })
+            const description = await readTemplate(files.template);
             const updatedDescription = description
                 .split("[BNZSELECTVERSION]")
                 .join(pDevTrackerRequest.targetVerion?.name ?? "-");
 
             const today = new Date().toISOString().split('T')[0] ?? ''
-            const body = await renderDevTrackerPayload('TemplateReq_ChangeRequest.json', {
+            const body = await renderDevTrackerPayload(files.payload, {
                 '[BNZPROJECTID]': String(pDevTrackerRequest.project.id),
-                '[BNZTRACKERID]': String(pDevTrackerRequest.tracker_id),
+                '[BNZTRACKERID]': String(pTracker.targetTrackerId),
                 '[BNZASSIGNEDTOID]': String(pDevTrackerRequest.assignTo.id),
                 '[BNZFIXEDVERSIONID]': String(pDevTrackerRequest.targetVerion?.id ?? ''),
                 '[BNZSUBJECT]': pDevTrackerRequest.subject,
@@ -240,11 +245,7 @@ export default defineEventHandler(async (event) => {
         return updatedDescription
     }
     
-    const readTemplate = async (pFileName: String): Promise<string> => {
-        const filePath = path.join(process.cwd(), 'public', `IssueTemplate/DevTracker/${pFileName}`)
-        const data = await fs.promises.readFile(filePath, 'utf-8')
-        return data
-    }
+    const readTemplate = (pFileName: string): Promise<string> => readDevTrackerFile(pFileName)
     //=================================
 
     const {createBaseRedmineHeader, TRACKER} = useRedmineAPI()
@@ -261,17 +262,38 @@ export default defineEventHandler(async (event) => {
 
     console.log("devTrackerRequest", devTrackerRequest)
 
-    if (devTrackerRequest.tracker_id === TRACKER.PROGRAM_SPEC) {
-        return await createProgramSpec(devTrackerRequest)
+    // tracker_id from the client is the app-level type id (SupportTracker.json "id").
+    // Redmine only ever receives the configured targetTrackerId; handlers are chosen by that real tracker.
+    try {
+        assertTrackerSupported(devTrackerRequest.tracker_id)
+    } catch (error) {
+        throw createError({
+            statusCode: 400,
+            message: (error as Error).message,
+            statusMessage: (error as Error).message,
+        })
     }
-    else if (devTrackerRequest.tracker_id === TRACKER.FEATURE) {
-        return await createFeature(devTrackerRequest)
+    const tracker: ResolvedTracker = resolveTrackerType(devTrackerRequest.tracker_id)
+
+    if (containsPlaceholderToken(devTrackerRequest.subject ?? '')) {
+        throw createError({
+            statusCode: 400,
+            message: 'Subject must not contain [BNZ...] placeholder tokens',
+            statusMessage: 'Subject must not contain [BNZ...] placeholder tokens',
+        })
     }
-    else if (devTrackerRequest.tracker_id === TRACKER.DEFECT) {
-        return await createDefectSpec(devTrackerRequest)
+
+    if (tracker.targetTrackerId === TRACKER.PROGRAM_SPEC) {
+        return await createProgramSpec(devTrackerRequest, tracker)
     }
-    else if (devTrackerRequest.tracker_id === TRACKER.CHANGE_REQUEST) {
-        return await createChangeRequest(devTrackerRequest)
+    else if (tracker.targetTrackerId === TRACKER.FEATURE) {
+        return await createFeature(devTrackerRequest, tracker)
+    }
+    else if (tracker.targetTrackerId === TRACKER.DEFECT) {
+        return await createDefectSpec(devTrackerRequest, tracker)
+    }
+    else if (tracker.targetTrackerId === TRACKER.CHANGE_REQUEST) {
+        return await createChangeRequest(devTrackerRequest, tracker)
     }
     else {
         throw createError({

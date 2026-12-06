@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { renderDevTrackerPayload, replaceAllJson } from './devTrackerTemplateMapper'
+import { renderDevTrackerPayload, replaceAllJson, pickTemplateFiles, containsPlaceholderToken, readDevTrackerFile } from './devTrackerTemplateMapper'
 
 const baseReplacements = {
     '[BNZPROJECTID]': '1',
@@ -106,5 +106,41 @@ describe('devTrackerTemplateMapper', () => {
         const parsed = JSON.parse(output)
         expect(parsed.assigned_to_id).toBeNull()
         expect(parsed.subject).toBe('')
+    })
+})
+
+describe('pickTemplateFiles', () => {
+    const defaults = { template: 'ProgramSpecTemplate.textile', payload: 'TemplateReq_ProgramSpec.json' }
+
+    it('uses the handler defaults when the entry has no override', () => {
+        expect(pickTemplateFiles(undefined, defaults)).toEqual(defaults)
+        expect(pickTemplateFiles({}, defaults)).toEqual(defaults)
+        expect(pickTemplateFiles({ template: '', payload: null }, defaults)).toEqual(defaults)
+    })
+
+    it('uses the configured file names', () => {
+        expect(pickTemplateFiles({ template: 'ProgramSpecMerge.textile', payload: 'TemplateReq_Merge.json' }, defaults))
+            .toEqual({ template: 'ProgramSpecMerge.textile', payload: 'TemplateReq_Merge.json' })
+    })
+
+    it('rejects names that could leave the folder or have the wrong extension', () => {
+        for (const bad of ['../x.textile', 'a/b.textile', 'a\\b.textile', '/etc/passwd.textile', '.hidden.textile', 'x.json', 42]) {
+            expect(() => pickTemplateFiles({ template: bad }, defaults)).toThrow(/Invalid template file name/)
+        }
+        expect(() => pickTemplateFiles({ payload: '../x.json' }, defaults)).toThrow(/Invalid payload file name/)
+        expect(() => pickTemplateFiles({ payload: 'x.textile' }, defaults)).toThrow(/Invalid payload file name/)
+    })
+})
+
+describe('containsPlaceholderToken', () => {
+    it('detects [BNZ...] tokens only', () => {
+        expect(containsPlaceholderToken('[SITE][MOD][IMPACT] title [BNZDESCRIPTION]')).toBe(true)
+        expect(containsPlaceholderToken('[SITE][MOD][IMPACT] normal title')).toBe(false)
+    })
+})
+
+describe('readDevTrackerFile', () => {
+    it('names the file when it does not exist', async () => {
+        await expect(readDevTrackerFile('Nope_NotThere.textile')).rejects.toThrow(/Template file not found: IssueTemplate\/DevTracker\/Nope_NotThere.textile/)
     })
 })

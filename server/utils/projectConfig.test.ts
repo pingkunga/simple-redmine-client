@@ -4,6 +4,8 @@ import {
   assertProjectSupported,
   assertTrackerSupported,
   assertGitLabProjectSupported,
+  resolveTrackerType,
+  resolveTargetTrackerId,
 } from './projectConfig'
 
 vi.mock('fs', () => ({
@@ -63,4 +65,49 @@ describe('allowlist assertions (fail-closed)', () => {
       })
     })
   }
+})
+
+describe('resolveTrackerType / resolveTargetTrackerId', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  const trackers = [
+    { id: 11, name: 'Program Spec', targetTrackerId: 11 },
+    { id: 1101, name: 'Program Spec (For Merge)', targetTrackerId: 11, template: 'M.textile' },
+    { id: 401, name: 'Change Request (For CI/CD)', targetTrackerId: 4 },
+    { id: 8, name: 'Defect' },
+  ]
+
+  it('maps a type id to its configured Redmine tracker id', () => {
+    files({ 'SupportTracker.json': trackers })
+    expect(resolveTargetTrackerId(1101)).toBe(11)
+    expect(resolveTargetTrackerId(401)).toBe(4)
+    expect(resolveTargetTrackerId(11)).toBe(11)
+  })
+
+  it('returns the entry so callers can read per-type overrides', () => {
+    files({ 'SupportTracker.json': trackers })
+    expect(resolveTrackerType(1101).entry?.template).toBe('M.textile')
+  })
+
+  it('falls back to the id itself when targetTrackerId is missing or the id is unknown', () => {
+    files({ 'SupportTracker.json': trackers })
+    expect(resolveTargetTrackerId(8)).toBe(8)
+    expect(resolveTargetTrackerId(99)).toBe(99)
+    expect(resolveTrackerType(99).entry).toBeUndefined()
+  })
+
+  it('falls back to the id itself when the config is unreadable', () => {
+    files({})
+    expect(resolveTargetTrackerId(1101)).toBe(1101)
+  })
+
+  it('ignores an invalid targetTrackerId', () => {
+    files({ 'SupportTracker.json': [{ id: 5, name: 'X', targetTrackerId: 'abc' }, { id: 6, name: 'Y', targetTrackerId: 0 }] })
+    expect(resolveTargetTrackerId(5)).toBe(5)
+    expect(resolveTargetTrackerId(6)).toBe(6)
+  })
 })

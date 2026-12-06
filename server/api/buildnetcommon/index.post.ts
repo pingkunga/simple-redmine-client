@@ -2,6 +2,7 @@ import axios from "axios"
 import path from "path"
 import fs from "fs"
 import useRedmineAPI from "~/composables/useRedmineAPI"
+import { resolveTargetTrackerId } from "~~/server/utils/projectConfig"
 
 const readTemplate = async (pFileName: String): Promise<string> => {
     const filePath = path.join(process.cwd(), 'public', `IssueTemplate/${pFileName}`)
@@ -90,7 +91,7 @@ export default defineEventHandler(async (event) => {
             const issueBody = {
                 issue: {
                     project_id: request.project.id,
-                    tracker_id: request.tracker_id,
+                    tracker_id: resolveTargetTrackerId(request.tracker_id),
                     status_id: 1,
                     priority_id: 3,
                     assigned_to_id: request.assignTo.id,
@@ -136,7 +137,7 @@ export default defineEventHandler(async (event) => {
         }
     }
 
-    if (buildNetCommonRequest.tracker_id !== TRACKER.BUILD_REQUEST) {
+    if (resolveTargetTrackerId(buildNetCommonRequest.tracker_id) !== TRACKER.BUILD_REQUEST) {
         throw createError({
             statusCode: 500,
             message: `Tracker ${buildNetCommonRequest.tracker_id} is not supported`,

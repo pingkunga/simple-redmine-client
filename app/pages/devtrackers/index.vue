@@ -141,7 +141,9 @@ const state = reactive({
   selectedVersion: undefined as Version | undefined
 })
 
-const isVersionRequired = computed(() => state.selectTracker !== TRACKER.CHANGE_REQUEST)
+// Change Request types (plain and For CI/CD) do not require a version.
+const versionOptionalTrackers: number[] = [TRACKER.CHANGE_REQUEST, TRACKER.CHANGE_REQUEST_FOR_CICD]
+const isVersionRequired = computed(() => !versionOptionalTrackers.includes(state.selectTracker ?? 0))
 
 const schema = z.object({
   selectTracker: z.number('Tracker is required'),
@@ -150,7 +152,7 @@ const schema = z.object({
   selectedAssignee: z.object({ id: z.number() }, { error: 'Project Member is required' }),
   selectedVersion: z.object({ id: z.number() }).optional()
 }).superRefine((value, ctx) => {
-  if (value.selectTracker !== TRACKER.CHANGE_REQUEST && !value.selectedVersion) {
+  if (!versionOptionalTrackers.includes(value.selectTracker) && !value.selectedVersion) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ['selectedVersion'],

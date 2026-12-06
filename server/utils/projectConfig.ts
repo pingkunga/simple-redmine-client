@@ -40,9 +40,15 @@ export const readConfigJson = <T>(fileName: string): T | null => {
 }
 
 export interface SupportTracker {
+  /** App-level "type" id: what the UI stores/sends. Several types may share one Redmine tracker. */
   id: number
   name: string
+  /** Real Redmine tracker id sent to Redmine as tracker_id. Missing = same as `id`. */
+  targetTrackerId?: number
   purpose?: string
+  /** Optional dev-tracker file overrides inside public/IssueTemplate/DevTracker (missing = handler default). */
+  template?: string
+  payload?: string
 }
 
 export interface SupportGitLabProject {
@@ -56,6 +62,19 @@ const readAllowlist = <T extends { id: number }>(fileName: string): T[] => {
 }
 
 export const getSupportTrackers = (): SupportTracker[] => readAllowlist<SupportTracker>('SupportTracker.json')
+
+/**
+ * Map an app-level tracker type id to its config entry and the real Redmine tracker id.
+ * An id that is not in the config (or has no targetTrackerId) maps to itself, so callers keep working;
+ * enforcing the allowlist stays the job of assertTrackerSupported.
+ */
+export const resolveTrackerType = (typeId: number): { entry: SupportTracker | undefined; targetTrackerId: number } => {
+  const entry = getSupportTrackers().find(t => t.id === Number(typeId))
+  const target = Number(entry?.targetTrackerId)
+  return { entry, targetTrackerId: Number.isInteger(target) && target > 0 ? target : typeId }
+}
+
+export const resolveTargetTrackerId = (typeId: number): number => resolveTrackerType(typeId).targetTrackerId
 
 export const getSupportGitLabProjects = (): SupportGitLabProject[] =>
   readAllowlist<SupportGitLabProject>('SupportGitLabProject.json')

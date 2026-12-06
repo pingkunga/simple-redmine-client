@@ -2,21 +2,47 @@
     {
         "id": 6,
         "name": "Build-Request",
+        "targetTrackerId": 6,
         "purpose": "Build"
     },
     {
         "id": 11,
         "name": "Program Spec",
+        "targetTrackerId": 11,
+        "purpose": "Development"
+    },
+     {
+        "id": 1101,
+        "name": "Program Spec (For Merge)",
+        "targetTrackerId": 11,
+        "template": "ProgramSpecTemplate_Merge.textile",
+        "payload": "TemplateReq_ProgramSpec_Merge.json",
         "purpose": "Development"
     },
     {
         "id": 8,
         "name": "Defect",
+        "targetTrackerId": 8,
         "purpose": "Development"
     },
     {
         "id": 14,
         "name": "Feature",
+        "targetTrackerId": 14,
+        "purpose": "Development"
+    },
+    {
+        "id": 4,
+        "name": "Change Request",
+        "targetTrackerId": 4,
+        "purpose": "Development"
+    },
+    {
+        "id": 401,
+        "name": "Change Request (For CI/CD)",
+        "targetTrackerId": 4,
+        "template": "ChangeRequestTemplate_CICD.textile",
+        "payload": "TemplateReq_ChangeRequest_CICD.json",
         "purpose": "Development"
     }
 ]

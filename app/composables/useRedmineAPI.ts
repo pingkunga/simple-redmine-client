@@ -7,18 +7,22 @@ export default () => {
 
     enum TRACKER {
         PROGRAM_SPEC = 11,
+        PROGRAM_SPEC_FOR_MERGE = 1101,
         FEATURE = 14,
         DEFECT = 8,
         BUILD_REQUEST = 6,
         CHANGE_REQUEST = 4,
+        CHANGE_REQUEST_FOR_CICD = 401,
     }
     
     const devTrackerMap = new Map<number, string>(
         [
             [TRACKER.PROGRAM_SPEC, "Program Spec"],
+            [TRACKER.PROGRAM_SPEC_FOR_MERGE, "Program Spec (For Merge)"],
             [TRACKER.FEATURE, "Feature"],
             [TRACKER.DEFECT, "Defect"],
-            [TRACKER.CHANGE_REQUEST, "Change Request"]
+            [TRACKER.CHANGE_REQUEST, "Change Request"],
+            [TRACKER.CHANGE_REQUEST_FOR_CICD, "Change Request (For CI/CD)"]
         ]
     );
 

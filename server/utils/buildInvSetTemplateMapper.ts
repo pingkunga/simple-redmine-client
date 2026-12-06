@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import type { BuildInvSetRequest } from '~~/shared/types/BuildInvSet'
+import { resolveTargetTrackerId } from './projectConfig'
 
 export const buildToggleMarker = (value: boolean) => (value ? '/' : '')
 
@@ -81,7 +82,7 @@ const readTemplateText = async (fileName: string, layoutName?: string) => {
 
 const buildCommonReplacements = (request: BuildInvSetRequest, projectId?: number, assigneeId?: number) => ({
   '[BNZPROJECTID]': normalizeValue(projectId ?? request.project?.id ?? ''),
-  '[BNZTRACKERID]': normalizeValue(request.trackerId ?? ''),
+  '[BNZTRACKERID]': normalizeValue(request.trackerId ? resolveTargetTrackerId(request.trackerId) : ''),
   '[BNZASSIGNEDTOID]': normalizeValue(assigneeId ?? request.selectedAssignee?.id ?? ''),
   '[BNZTARGETID]': normalizeValue(request.targetVersion?.id ?? ''),
   '[BNZTARGETVERSION]': request.targetVersion?.name ?? '',
