@@ -72,6 +72,7 @@ export default defineEventHandler(async (event) => {
                 '[BNZTRACKERID]': String(pTracker.targetTrackerId),
                 '[BNZASSIGNEDTOID]': String(pDevTrackerRequest.assignTo.id),
                 '[BNZFIXEDVERSIONID]': String(targetVersion.id),
+                '[BNZTARGETVERSION]': targetVersion.name,
                 '[BNZSUBJECT]': pDevTrackerRequest.subject,
                 '[BNZDESCRIPTION]': updatedDescription,
                 '[BNZSTARTDATE]': today,

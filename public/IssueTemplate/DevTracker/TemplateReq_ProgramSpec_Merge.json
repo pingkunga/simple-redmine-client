@@ -6,7 +6,7 @@
         "priority_id": 4,
         "assigned_to_id": [BNZASSIGNEDTOID],
         "fixed_version_id": [BNZFIXEDVERSIONID],
-        "subject": "[BNZSUBJECT]",
+        "subject": "[NOT CHANGE] Check Build For SCM Ver.[BNZTARGETVERSION] เพื่อไม่ให้ SCM พบปัญหาขณะปฏิบัติงาน",
         "description": "[BNZDESCRIPTION]",
         "start_date": "[BNZSTARTDATE]",
         "due_date": "[BNZDUEDATE]",

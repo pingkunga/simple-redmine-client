@@ -1,46 +1,128 @@
 {{toc}}
 
-h2. 01 Description / Specification
+h1. 1. กรณีที่ Merge จาก Branch อื่น เช่น uat/x.y.x หรือ hotfix/x.y.z เข้าที่ branch release หรือ develop
 
-h3. Problem#1
-
-- ปัญหา : 
-- สาเหตุ :
-- แนวทางการแก้ไข : 
-- Design: บอกรายละเอียดการออกแบบสั้นๆ 
-- Merge Request: 
-
-h3. Problem#N
-
-- ปัญหา : 
-- สาเหตุ :
-- แนวทางการแก้ไข : 
-- Design: บอกรายละเอียดการออกแบบสั้นๆ
-- Merge Request: 
+redmine related issues
 
 <pre>
-กรณีที่หลาย Problem ใช้ Merge Request ใส่อันเดียวพอ
+- ใส่รายละเอียด Redmine Issues ที่นี่ / Build Request กรณีที่ merge จาก branch อื่นๆ เช่น uat/x.y.x หรือ hotfix/x.y.z
 </pre>
 
-h2. 02 แนวทางการตรวจ:
+ฺBranch uat/x.y.x merge request
 
-h3. Problem#1
+|_.REPO                                          |_.CHANGE|_.UPDATE LINK|_. Merge Request                        |_. Remark                       |
+| http://dev.not10year.local/invest/invest-service    |_.   N  |_.   -       | <แปะ link merge request>|                                |
+| http://dev.not10year.local/invest/invest-ui-winform |_.   N  |_.   N       | <แปะ link merge request>|                                |
+| http://dev.not10year.local/invest/gateway           |_.   N  |_.   -       | <แปะ link merge request>|                                |
 
-- รายงานที่เอามาใช้อ้างอิงการตรวจได้
-- ขั้นตอน
+* <redmine_id> ที่เกี่ยวข้อง
 
-- Manual Test Doc (Optional): 
+ฺBranch hotfix/x.y.z merge request
 
-h3. All
+|_.REPO                                          |_.CHANGE|_.UPDATE LINK|_. Merge Request                        |_. Remark                       |
+| http://dev.not10year.local/invest/invest-service    |_.   N  |_.   -       | <แปะ link merge request>              |                                |
+| http://dev.not10year.local/invest/invest-ui-winform |_.   N  |_.   N       | <แปะ link merge request>              |                                |
+| http://dev.not10year.local/invest/gateway           |_.   N  |_.   -       | <แปะ link merge request>              |                                |
 
-Re-Run Automate Test VIA Jenkins มี Unit Test เพิ่ม และไม่มี Fail เพิ่มจากเดิม
+* <redmine_id> ที่เกี่ยวข้อง
 
-h2. 03 ผลกระทบ 
+===============================================================================================
 
-Impact 
-- อธิบายกระชับ เพื่อให้คนที่มาใช้งานต่อ รับรู้ หรือปรับ Config ทัน เช่น มีการแก้่ลำดับของการคำนวณ NAV Per Unit กับ Process Fee อาจจะทำให้ค่า NAV Per Unit Diff ได้ หากนำไปเทียบกับเวอร์ชันก่อนหน้า
+h1. 2. ตรวจสอบ branch release หรือ develop
 
-h2. Automate Test (#CODETEST) / Unit Test
+| *Seq.* |*Action*|*Desc*|
+|1|ตรวจสอบ .gitmodule / link branch <target>||
+|2|build branch <target> *รอบบิ้วหลักเลือก develop* ผ่าน "jenkins":https://www.example.co.th/redmine/projects/bnz-invest-dotnet/wiki/How_to_Build_Test_via_Jenkins#NET10 
+- ".NET10 WINDOWS":http://128.1.0.56:8080/job/INVEST_APP_NET10_DEV/ ดู Build Success + Test Result ปกติ (เทียบกับวันก่อนหน้า แล้วไม่มี Fail เพิ่ม
+- ".NET10 LINUX":http://jenkins.not10year.local:8080/view/INVEST/job/BNZ_INVEST_SERVICE/ ดู Build Success
+- "GATEWAY":http://jenkins.not10year.local:8080/view/INVEST/job/BNZ%20Gateway/ "(GSB)":http://jenkins.not10year.local:8080/view/INVEST/job/BNZ%20Gateway(GSB)/ ดู Build Success||
+|3|แจ้งผลลัพธ์ให้ SCM ทาง Line กลุ่ม เพื่อแจ้งว่ามีการตรวจ branch code จากทาง dev แล้ว|-|
 
-#CODETEST Automate Test
-- มี Test โดยชื่อ Test มี Pattern ดังนี้ T[BNZGENREDMINEID]_xxxx โดยให้ตรวจสอบ Automate Test Report Version [BNZSELECTVERSION] และ Coverage Report http://128.1.0.56:8888/netcoverage/[BNZSELECTVERSION] 
+
+- สำหรับ log ผลการ merge หรือตอน Pre-Build ว่าเกิดปัญหาอะไรบ้าง เช่น Build ไม่ผ่าน หรือ Automate Test มีจำนวน Fail Case เพิ่ม
+
+<pre>
+รูป Build .NET10 WINDOWS
+</pre> 
+
+<pre>
+รูป Test Result เมล์
+</pre>
+
+<pre>
+รูป Build .NET10 LINUX
+</pre>
+
+<pre>
+รูป Build .Gateway (LINUX)
+</pre>
+ 
+
+*Notice*
+
+
+Build Fail#01 : -
+
+===============================================================================================
+
+h1. 3. กรณีที่เป็นการปิดรอบ release ให้ใส่ merge request ด้วย
+
+- release > master 
+|_.REPO                                          |_.UPDATE LINK|_. Merge Request (to master) |
+| http://dev.not10year.local/invest/invest-service    |_.    -      | - |
+| http://dev.not10year.local/invest/invest-ui-winform |_.    Y      | - |
+| http://dev.not10year.local/invest/gateway           |_.    -      | -      |
+
+หลังจากนั้นทดสอบ Build develop ให้เรืยบร้อย เพื่อไม่ให้ SCM พบปัญหาขณะปฏิบัติงาน
+
+<pre>
+รูป Build .NET10 WINDOWS (branch: master)
+</pre> 
+
+<pre>
+รูป Test Result เมล์ (branch: master)
+</pre>
+
+<pre>
+รูป Build .NET10 LINUX (branch: master)
+</pre>
+
+<pre>
+รูป Build .Gateway (LINUX) (branch: master)
+</pre>
+ 
+
+*Notice*
+
+
+Build Fail#01 : -
+
+- release > develop 
+|_.REPO                                          |_.UPDATE LINK|_. Merge Request (to develop) |
+| http://dev.not10year.local/invest/invest-service    |_.    -      | - |
+| http://dev.not10year.local/invest/invest-ui-winform |_.    Y      | - |
+| http://dev.not10year.local/invest/gateway           |_.    -      | -      |
+
+หลังจากนั้นทดสอบ Build master ให้เรืยบร้อย เพื่อไม่ให้ SCM พบปัญหาขณะปฏิบัติงาน
+
+<pre>
+รูป Build .NET10 WINDOWS (branch: develop)
+</pre> 
+
+<pre>
+รูป Test Result เมล์ (branch: develop)
+</pre>
+
+<pre>
+รูป Build .NET10 LINUX (branch: develop)
+</pre>
+
+<pre>
+รูป Build .Gateway (LINUX) (branch: develop)
+</pre>
+ 
+
+*Notice*
+
+
+Build Fail#01 : -

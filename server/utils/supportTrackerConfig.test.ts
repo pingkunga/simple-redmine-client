@@ -36,11 +36,12 @@ describe('SupportTracker.json', () => {
       const { payload } = pickTemplateFiles(t, { template: 'x.textile', payload: defaults[t.targetTrackerId!]! })
       const body = await renderDevTrackerPayload(payload, {
         '[BNZPROJECTID]': '1', '[BNZTRACKERID]': String(t.targetTrackerId), '[BNZASSIGNEDTOID]': '2',
-        '[BNZFIXEDVERSIONID]': '3', '[BNZSUBJECT]': 's', '[BNZDESCRIPTION]': 'd',
+        '[BNZFIXEDVERSIONID]': '3', '[BNZTARGETVERSION]': 'v9.9', '[BNZSUBJECT]': 's', '[BNZDESCRIPTION]': 'd',
         '[BNZSTARTDATE]': '2026-01-01', '[BNZDUEDATE]': '2026-01-01', '[BNZIMPACTNOTE]': 'n',
       })
       expect(body.issue.tracker_id, `${t.name} (${t.id})`).toBe(t.targetTrackerId)
       expect(JSON.stringify(body)).not.toContain('[BNZ')
+      if (t.id === 1101) expect(body.issue.subject, 'Merge subject has the version name').toContain('v9.9')
     }
   })
 })

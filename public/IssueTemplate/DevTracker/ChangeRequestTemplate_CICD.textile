@@ -2,6 +2,22 @@
 
 h2. 01 Description / Specification
 
+h2. - Jenkins กลาง
+
+h3. Problem#1
+
+- ปัญหา : 
+- สาเหตุ :
+- แนวทางการแก้ไข :
+
+h3. Problem#N
+
+- ปัญหา : 
+- สาเหตุ :
+- แนวทางการแก้ไข :
+
+h2. - Jenkins .NET
+
 h3. Problem#1
 
 - ปัญหา : 
