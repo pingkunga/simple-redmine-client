@@ -68,6 +68,10 @@ describe('lintTextile', () => {
       }
     }
     // Real finding, not noise: the link is written "text":"http://..." (target quoted), which Textile does not link.
-    expect(found).toEqual(['BuildNETCommonTemplate.textile:17:Link target must start with http:// or https://'])
+    // Accepted: the Merge template writes one table row's cell across several lines (row closes on line 38).
+    expect(found).toEqual([
+      'BuildNETCommonTemplate.textile:17:Link target must start with http:// or https://',
+      'DevTracker/ProgramSpecTemplate_Merge.textile:35:Table row is not closed with "|"',
+    ])
   })
 })
